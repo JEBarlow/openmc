@@ -3,6 +3,8 @@
 
 #include "hdf5.h"
 #include "xtensor/xtensor.hpp"
+#include "xtensor/xview.hpp"
+#include "xtensor/xsort.hpp"
 
 #include <complex>
 #include <string>
@@ -40,8 +42,9 @@ public:
   // Types
   struct WindowInfo {
     int index_start;   // Index of starting pole
-    int index_end;     // Index of ending pole
-    bool broaden_poly; // Whether to broaden polynomial curvefit
+    int index_end;     // Index of ending pole + 1
+    int pseudo_start;  // Index of starting pseudo-pole
+    int pseudo_end;    // Index of ending pseudo-pole + 1
   };
 
   // Constructors, destructors
@@ -75,16 +78,12 @@ public:
   double E_max_;                   //!< Maximum energy in [eV]
   double sqrt_awr_;                //!< Square root of atomic weight ratio
   double inv_spacing_;             //!< 1 / spacing in sqrt(E) space
-  int fit_order_;                  //!< Order of the fit
   bool fissionable_;               //!< Is the nuclide fissionable?
   vector<WindowInfo> window_info_; // Information about a window
-  xt::xtensor<double, 3>
-    curvefit_; // Curve fit coefficients (window, poly order, reaction)
   xt::xtensor<std::complex<double>, 2> data_; //!< Poles and residues
-
-  // Constant data
-  static constexpr int MAX_POLY_COEFFICIENTS =
-    11; //!< Max order of polynomial fit plus one
+  xt::xtensor<std::complex<double>, 2> pseudo_data_; //!< Pseudo-poles and residues
+  xt::xtensor<double, 2> scaling_; //!< Group scaling factors
+  vector<double> groups_;          //!< Group energy bounds
 };
 
 //========================================================================
@@ -101,20 +100,6 @@ void check_wmp_version(hid_t file);
 //!
 //! \param[in] i_nuclide  Index in global nuclides array
 void read_multipole_data(int i_nuclide);
-
-//==============================================================================
-//! Doppler broadens the windowed multipole curvefit.
-//!
-//! The curvefit is a polynomial of the form a/E + b/sqrt(E) + c + d sqrt(E)...
-//!
-//! \param E       The energy to evaluate the broadening at
-//! \param dopp    sqrt(atomic weight ratio / kT) with kT given in eV
-//! \param n       The number of components to the polynomial
-//! \param factors The output leading coefficient
-//==============================================================================
-
-extern "C" void broaden_wmp_polynomials(
-  double E, double dopp, int n, double factors[]);
 
 } // namespace openmc
 
