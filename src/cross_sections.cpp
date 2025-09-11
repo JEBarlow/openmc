@@ -55,6 +55,8 @@ Library::Library(pugi::xml_node node, const std::string& directory)
       type_ = Type::photon;
     } else if (type == "wmp") {
       type_ = Type::wmp;
+    } else if (type == "urr") {
+      type_ = Type::urr;
     } else {
       fatal_error("Unrecognized library type: " + type);
     }

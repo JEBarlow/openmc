@@ -24,6 +24,7 @@
 #include <cassert>
 #include <string> // for to_string, stoi
 #include <filesystem>
+#include <iostream>
 
 namespace openmc {
 
@@ -273,14 +274,22 @@ Nuclide::Nuclide(hid_t group, const vector<double>& temperature)
 
   // Read unresolved resonance probability tables if present
   if (object_exists(group, "urr")) {
-    // Doing this lazy like Gavin for now
-    std::string basepath = "/mnt/c/Users/jacke/linux/openmc_docs/URR/URR_Lib/";
-    std::string ext = ".h5";
-    std::string fname = basepath + name_ + ext;
-    if (std::filesystem::exists(fname)) {
-      continuous_urr_ = std::make_unique<ContinuousURRData>(fname, index_);
-    } else {
+    // Look for URR data in cross_sections.xml
+    auto it = data::library_map.find({Library::Type::urr, name_});
+
+    // If no URR library for this nuclide, just return
+    if (it == data::library_map.end()) {
       warning("    Skipping URR for nuclide ^^");
+    } else {
+      // Get URR data path
+      int idx = it->second;
+      std::string& fname = data::libraries[idx].path_;
+  
+      if (std::filesystem::exists(fname)) {
+        continuous_urr_ = std::make_unique<ContinuousURRData>(fname, index_);
+      } else {
+        warning("    Could not find URR data for nuclide ^^");
+      }
     }
   }
 
