@@ -279,16 +279,17 @@ Nuclide::Nuclide(hid_t group, const vector<double>& temperature)
 
     // If no URR library for this nuclide, just return
     if (it == data::library_map.end()) {
-      warning("    Skipping URR for nuclide ^^");
+      warning("Skipping URR for " + name_);
     } else {
       // Get URR data path
       int idx = it->second;
       std::string& fname = data::libraries[idx].path_;
   
       if (std::filesystem::exists(fname)) {
+        write_message(6, "Reading {} from {}", name_, fname);
         continuous_urr_ = std::make_unique<ContinuousURRData>(fname, index_);
       } else {
-        warning("    Could not find URR data for nuclide ^^");
+        warning("Could not find URR data for " + name_);
       }
     }
   }
