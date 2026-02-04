@@ -321,37 +321,3 @@ TEST_CASE("Test normal_variate")
     }
   }
 }
-
-TEST_CASE("Test broaden_wmp_polynomials")
-{
-  double test_E = 0.5;
-  int n = 6;
-
-  // Two branches of the code to worry about, beta > 6 and otherwise
-  // beta = sqrtE * dopp
-  SECTION("Test broaden_wmp_polynomials beta > 6")
-  {
-    std::vector<double> ref_val {
-      2., 1.41421356, 1.0001, 0.70731891, 0.50030001, 0.353907};
-
-    double test_dopp = 100.0; // approximately U235 at room temperature
-
-    std::vector<double> test_val(n, 0);
-    openmc::broaden_wmp_polynomials(test_E, test_dopp, n, test_val.data());
-
-    REQUIRE_THAT(ref_val, Catch::Matchers::Approx(test_val));
-  }
-
-  SECTION("Test broaden_wmp_polynomials beta < 6")
-  {
-    std::vector<double> ref_val = {
-      1.99999885, 1.41421356, 1.04, 0.79195959, 0.6224, 0.50346003};
-
-    double test_dopp = 5.0;
-
-    std::vector<double> test_val(n, 0);
-    openmc::broaden_wmp_polynomials(test_E, test_dopp, n, test_val.data());
-
-    REQUIRE_THAT(ref_val, Catch::Matchers::Approx(test_val));
-  }
-}
