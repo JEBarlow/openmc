@@ -41,17 +41,6 @@ WindowedMultipole::WindowedMultipole(hid_t group)
   // Read the "pseudo_data" array.
   read_dataset(group, "pseudo_data", pseudo_data_);
 
-  // Read the "scaling" array, if it exists
-  if (object_exists(group, "scaling")) {
-    read_dataset(group, "scaling", scaling_);
-  } else {
-    if (fissionable_) {
-      scaling_ = {{0.0, 1.0, 1.0, 1.0}};
-    } else {
-      scaling_ = {{0.0, 1.0, 1.0}};
-    }
-  }
-
   // Get group energy bounds
   auto groups_view = xt::col(scaling_, 0);
   groups_ = groups_view;
@@ -69,6 +58,13 @@ WindowedMultipole::WindowedMultipole(hid_t group)
     window_info_[i].index_end = windows(i, 1);
     window_info_[i].pseudo_start = windows(i, 2);
     window_info_[i].pseudo_end = windows(i, 3);
+  }
+
+  // Read the "scaling" array, if it exists
+  if (object_exists(group, "scaling")) {
+    read_dataset(group, "scaling", scaling_);
+  } else {
+    std::vector<std::vector<float>> scaling_(n_windows, std::vector<float>(n_residues, 1));
   }
 }
 
@@ -106,6 +102,7 @@ std::tuple<double, double, double> WindowedMultipole::evaluate(
       sig_s += (data_(i_pole, MP_RS) * c_temp).real();
       sig_a += (data_(i_pole, MP_RA) * c_temp).real();
       if (fissionable_) {
+        sig_a += (data_(i_pole, MP_RF) * c_temp).real();
         sig_f += (data_(i_pole, MP_RF) * c_temp).real();
       }
     }
@@ -119,6 +116,7 @@ std::tuple<double, double, double> WindowedMultipole::evaluate(
       sig_s += (data_(i_pole, MP_RS) * w_val).real();
       sig_a += (data_(i_pole, MP_RA) * w_val).real();
       if (fissionable_) {
+        sig_a += (data_(i_pole, MP_RF) * w_val).real();
         sig_f += (data_(i_pole, MP_RF) * w_val).real();
       }
     }
@@ -134,24 +132,16 @@ std::tuple<double, double, double> WindowedMultipole::evaluate(
     sig_s += (pseudo_data_(i_pseudo, MP_RS) * c_temp).real();
     sig_a += (pseudo_data_(i_pseudo, MP_RA) * c_temp).real();
     if (fissionable_) {
+      sig_a += (pseudo_data_(i_pseudo, MP_RF) * c_temp).real();
       sig_f += (pseudo_data_(i_pseudo, MP_RF) * c_temp).real();
     }
   }
 
   // ==========================================================================
-  // Apply scaling factor for group
-  int group;
-  if (E < groups_(0)) {
-    group = 0;
-  } else if (E >= groups_(groups_.size()-1)) {
-    group = groups_.size() - 1;
-  } else {
-    group = std::upper_bound(groups_.begin(), groups_.end(), E) - groups_.begin() - 1;
-  }
-
-  sig_s *= scaling_(group, 1);
-  sig_a *= scaling_(group, 2);
-  sig_f *= scaling_(group, 3);
+  // Apply scaling factor for window
+  sig_s *= scaling_(i_window, 1);
+  sig_a *= scaling_(i_window, 2);
+  sig_f *= scaling_(i_window, 3);
 
   return std::make_tuple(sig_s, sig_a, sig_f);
 }
