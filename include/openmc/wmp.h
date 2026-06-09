@@ -71,11 +71,11 @@ public:
   double sqrt_awr_;                //!< Square root of atomic weight ratio
   double inv_spacing_;             //!< 1 / spacing in sqrt(E) space
   bool fissionable_;               //!< Is the nuclide fissionable?
-  vector<WindowInfo> window_info_; // Information about a window
+  vector<WindowInfo> window_info_; //!< Information about a window
   xt::xtensor<std::complex<double>, 2> data_; //!< Poles and residues
   xt::xtensor<std::complex<double>, 2> pseudo_data_; //!< Pseudo-poles and residues
   xt::xtensor<double, 2> scaling_; //!< Group scaling factors
-  xt::xtensor<double, 1> groups_;          //!< Group energy bounds
+  xt::xtensor<double, 1> groups_;  //!< Group energy bounds
 };
 
 //========================================================================

@@ -64,7 +64,7 @@ WindowedMultipole::WindowedMultipole(hid_t group)
   if (object_exists(group, "scaling")) {
     read_dataset(group, "scaling", scaling_);
   } else {
-    std::vector<std::vector<float>> scaling_(n_windows, std::vector<float>(n_residues, 1));
+    scaling_ = xt::ones<double>({n_windows, n_residues});
   }
 }
 
@@ -139,9 +139,9 @@ std::tuple<double, double, double> WindowedMultipole::evaluate(
 
   // ==========================================================================
   // Apply scaling factor for window
-  sig_s *= scaling_(i_window, 1);
-  sig_a *= scaling_(i_window, 2);
-  sig_f *= scaling_(i_window, 3);
+  sig_s *= scaling_(i_window, 0);
+  sig_a *= scaling_(i_window, 1);
+  sig_f *= scaling_(i_window, 2);
 
   return std::make_tuple(sig_s, sig_a, sig_f);
 }
